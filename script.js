@@ -9,9 +9,9 @@ contactDock.innerHTML = `
     <span>CALL</span><strong>(210) 902-0888</strong>
   </a>
   <a class="contact-dock__item contact-dock__email" href="mailto:kwise@wisegeospatial.com" aria-label="Email Wise Geospatial at kwise@wisegeospatial.com">
-    <span>EMAIL</span><strong>kwise@wisegeospatial.com</strong>
+    <span>EMAIL</span><strong class="dock-email-desktop">kwise@wisegeospatial.com</strong><strong class="dock-email-mobile">Email us</strong>
   </a>
-  <a class="contact-dock__book booking-link" href="https://calendar.app.google/kaoqQgkgv8akGxPDA" target="_blank" rel="noopener noreferrer">BOOK A CALL</a>
+  <a class="contact-dock__book" href="/#quick-inquiry" data-lead-dock>REQUEST INFO</a>
 `;
 document.body.append(contactDock);
 
@@ -31,6 +31,7 @@ contactDockStyles.textContent = `
   .contact-dock__item span { color: #91a5af; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
   .contact-dock__item strong { color: #edf3f5; font-size: 11px; font-weight: 700; white-space: nowrap; }
   .contact-dock__item:hover strong { color: #40e6c4; }
+  .contact-dock__item .dock-email-mobile { display: none; }
   .contact-dock__book {
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 40px; padding: 0 14px; border-radius: 7px;
@@ -42,21 +43,22 @@ contactDockStyles.textContent = `
   @media (max-width: 760px) {
     body { padding-bottom: 72px; }
     body.menu-open .contact-dock { display: none; }
-    .contact-dock__email { display: none; }
+    .contact-dock__item .dock-email-desktop { display: none; }
+    .contact-dock__item .dock-email-mobile { display: block; }
     .contact-dock {
       right: 10px; bottom: max(8px, env(safe-area-inset-bottom)); left: 10px;
       width: auto; max-width: none; justify-content: space-between; gap: 8px;
       padding: 7px 10px;
     }
-    .contact-dock__item { flex: 1 1 auto; }
+    .contact-dock__item { flex: 0 1 auto; min-height: 44px; display: flex; flex-direction: column; justify-content: center; padding: 2px 3px; }
     .contact-dock__item span { font-size: 8px; }
     .contact-dock__item strong { font-size: clamp(9px, 2.8vw, 11px); }
-    .contact-dock__book { min-height: 38px; padding: 0 14px; font-size: 10px; }
+    .contact-dock__book { min-height: 44px; padding: 0 10px; font-size: 11px; }
   }
   @media (max-width: 365px) {
     .contact-dock { gap: 5px; padding-inline: 7px; }
     .contact-dock__item strong { font-size: 9px; }
-    .contact-dock__book { padding-inline: 7px; font-size: 8px; }
+    .contact-dock__book { padding-inline: 7px; font-size: 10px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .contact-dock, .contact-dock * { scroll-behavior: auto; transition: none !important; }
@@ -168,7 +170,7 @@ document.querySelectorAll('a[href^="mailto:"], a[href^="tel:"]').forEach((link) 
   link.addEventListener('click', () => {
     trackEvent('contact_click', {
       contact_method: link.href.startsWith('mailto:') ? 'email' : 'phone',
-      link_location: link.closest('footer') ? 'footer' : 'page_content',
+      link_location: link.closest('.contact-dock') ? 'contact_dock' : link.closest('footer') ? 'footer' : link.closest('.hero') ? 'hero' : 'page_content',
       service_page: servicePage
     });
   });
@@ -209,7 +211,7 @@ quoteForm?.addEventListener('submit', (event) => {
 document.querySelectorAll('.booking-link').forEach((link) => {
   link.addEventListener('click', () => {
     trackEvent('appointment_booking_click', {
-      link_location: link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : 'page_content',
+      link_location: link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : link.closest('.hero') ? 'hero' : 'page_content',
       service_page: servicePage
     });
   });
@@ -242,4 +244,80 @@ if (document.body.querySelector('#services') && !document.body.classList.contain
     button.addEventListener('click',()=>{group.classList.toggle('mobile-expanded');update();trackEvent('mobile_section_toggle',{section:label,expanded:group.classList.contains('mobile-expanded')});});
     group.insertAdjacentElement('afterend',button);update();
   }
+}
+
+
+// Compact engagement form. The original detailed request and native POST remain intact.
+const quickForm = document.getElementById('quickInquiryForm');
+const quickModes = {
+  'Project review / estimate': {
+    key: 'project_review', subject: 'Project Review / Estimate',
+    label: 'What can we help you with?', placeholder: 'Project location, available data, or what you would like to accomplish.',
+    button: 'Request Project Review'
+  },
+  'Quick question': {
+    key: 'quick_question', subject: 'Quick Question',
+    label: 'What would you like to know?', placeholder: 'Ask us anything about our services, pricing, or what your project might need.',
+    button: 'Send My Question'
+  },
+  'Callback': {
+    key: 'callback', subject: 'Callback Request',
+    label: 'Anything we should know? (optional)', placeholder: 'What would you like to discuss? Include a preferred day or time if helpful.',
+    button: 'Request a Callback'
+  }
+};
+let selectedQuickMode = 'Project review / estimate';
+function setQuickMode(mode, record = false) {
+  if (!quickForm || !Object.hasOwn(quickModes, mode)) return;
+  const changed = mode !== selectedQuickMode;
+  selectedQuickMode = mode;
+  const config = quickModes[mode];
+  const callback = mode === 'Callback';
+  for (const radio of quickForm.querySelectorAll('input[name="inquiry_type"]')) radio.checked = radio.value === mode;
+  const email = quickForm.elements.namedItem('email');
+  const phone = quickForm.elements.namedItem('phone');
+  const details = quickForm.elements.namedItem('details');
+  email.required = !callback;
+  phone.required = callback;
+  phone.disabled = !callback;
+  document.getElementById('lead-phone-label').hidden = !callback;
+  document.getElementById('lead-phone-note').textContent = callback ? '(required)' : '(optional)';
+  document.getElementById('lead-email-note').textContent = callback ? ' (optional)' : ' (required)';
+  document.getElementById('lead-detail-label').textContent = config.label;
+  details.required = !callback;
+  details.placeholder = config.placeholder;
+  quickForm.elements.namedItem('_subject').value = 'Wise Geospatial — ' + config.subject;
+  document.getElementById('lead-submit').textContent = config.button;
+  if (record && changed) trackEvent('inquiry_intent_selected', { inquiry_type: config.key, service_page: servicePage });
+}
+if (quickForm) {
+  setQuickMode(quickForm.querySelector('input[name="inquiry_type"]:checked').value);
+  for (const radio of quickForm.querySelectorAll('input[name="inquiry_type"]')) {
+    radio.addEventListener('change', () => { if (radio.checked) setQuickMode(radio.value, true); });
+  }
+  let started = false;
+  quickForm.addEventListener('focusin', () => {
+    if (started) return;
+    started = true;
+    trackEvent('inquiry_form_start', { inquiry_type: quickModes[selectedQuickMode].key, service_page: servicePage });
+  });
+  quickForm.addEventListener('submit', () => {
+    const kind = quickModes[selectedQuickMode].key;
+    trackEvent('inquiry_submit_attempt', { inquiry_type: kind, service_page: servicePage });
+    try {
+      sessionStorage.setItem('wg_quick_inquiry_attempt', JSON.stringify({ inquiry_type: kind, service_page: servicePage, timestamp: Date.now() }));
+    } catch (_) { /* Native form delivery is unaffected. */ }
+  });
+}
+document.querySelectorAll('[data-quick-intent]').forEach((link) => {
+  link.addEventListener('click', () => {
+    if (!quickForm) return;
+    setQuickMode(link.dataset.quickIntent, true);
+    trackEvent('inquiry_cta_click', { inquiry_type: quickModes[selectedQuickMode].key, service_page: servicePage });
+  });
+});
+const leadDock = document.querySelector('[data-lead-dock]');
+if (leadDock) {
+  if (quickForm) leadDock.setAttribute('href', '#quick-inquiry');
+  leadDock.addEventListener('click', () => trackEvent('inquiry_cta_click', { inquiry_type: 'general', service_page: servicePage, link_location: 'contact_dock' }));
 }

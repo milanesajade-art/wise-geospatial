@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=direct-inquiries-20261028-v2" />
+  <link rel="stylesheet" href="styles.css?v=engagement-20261218" />
   <!-- Google Analytics 4 — Google tag installation -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-041DCY5B3D"></script>
   <script>
@@ -40,7 +40,7 @@
       <span class="brand-mark" aria-hidden="true"><img src="assets/wise-geospatial-compass-orbit-logo.png" alt="" width="46" height="46" /></span>
       <span><strong>WISE</strong><small>GEOSPATIAL</small></span>
     </a>
-    <nav class="nav" id="primary-navigation" aria-label="Primary navigation"><a href="#services">Solutions</a><a href="work-samples.html">Work Samples</a><a href="#deliverables">Deliverables</a><a href="geospatial-subcontracting.html">Subcontracting</a><a href="https://calendar.app.google/kaoqQgkgv8akGxPDA" class="nav-cta booking-link" target="_blank" rel="noopener noreferrer">Book a Call</a></nav>
+    <nav class="nav" id="primary-navigation" aria-label="Primary navigation"><a href="#services">Solutions</a><a href="work-samples.html">Work Samples</a><a href="#deliverables">Deliverables</a><a href="geospatial-subcontracting.html">Subcontracting</a><a href="#quick-inquiry" class="nav-cta" data-quick-intent="Project review / estimate">Get in Touch</a></nav>
     <button class="menu-btn" type="button" aria-label="Open navigation" aria-controls="primary-navigation" aria-expanded="false"><span aria-hidden="true">☰</span></button>
   </div>
 </header>
@@ -51,23 +51,48 @@
   <div class="container hero-content">
     <div class="hero-copy-wrap">
       <p class="eyebrow">SAN ANTONIO FIELD SUPPORT • REMOTE PRODUCTION NATIONWIDE</p>
-      <h1>Geospatial data.<br><span>Production-ready intelligence.</span></h1>
-      <p class="hero-copy">Wise Geospatial transforms aerial imagery, LiDAR, point clouds, and existing project datasets into terrain models, construction quantity reports, mapping, and CAD/GIS deliverables. San Antonio-based field capture, plus remote production capacity for engineering firms, contractors, and geospatial primes nationwide.</p>
-      <div class="hero-actions"><a class="btn primary" href="#quote" data-project-type="Stockpile / Earthwork Volumes">Discuss a Project</a><a class="btn ghost" href="#applications">See Example Deliverables</a></div>
+      <h1>Better data.<br><span>Better project decisions.</span></h1>
+      <p class="hero-copy">From drone mapping and earthwork quantities to LiDAR, terrain models and CAD/GIS production, we turn your site and data into usable deliverables. Based in San Antonio, supporting project teams nationwide.</p>
+      <div class="hero-actions"><a class="btn primary" href="#quick-inquiry" data-quick-intent="Project review / estimate">Request a Project Review</a><a class="btn ghost" href="tel:+12109020888">Call (210) 902-0888</a></div>
+      <div class="hero-contact-links"><a href="mailto:kwise@wisegeospatial.com">Email Kyle</a><a class="booking-link" href="https://calendar.app.google/kaoqQgkgv8akGxPDA" target="_blank" rel="noopener noreferrer">Book a 15-minute intro call</a><a href="#applications">Explore sample deliverables</a></div>
       <div class="credential-row"><span>FAA Part 107</span><span>100+ UAS Jobs</span><span>Active SAM.gov • CAGE 24V09</span></div>
     </div>
 
-    <div class="hero-visual hero-visual-photo" aria-label="Industrial LiDAR point-cloud demonstration">
-      <img class="hero-data-image" src="assets/demo-lidar-industrial.webp" alt="Colorized LiDAR point cloud showing an industrial facility and surrounding terrain" width="1280" height="853" fetchpriority="high">
-      <div class="hero-image-scrim"></div>
-      <div class="visual-toolbar"><span>WG / POINT CLOUD</span><span class="live-dot">DEMONSTRATION</span></div>
-      <div class="hero-data-caption"><span>LiDAR + POINT CLOUD PROCESSING</span><strong>From dense spatial data to usable project intelligence.</strong></div>
-      <div class="visual-readout"><div><small>INPUT</small><strong>LAS / LAZ • SCAN • CONTROL</strong></div><div><small>OUTPUT</small><strong>CLASSIFIED CLOUD • DTM • CAD / GIS</strong></div></div>
+    <div class="lead-panel" id="quick-inquiry" aria-labelledby="quick-heading">
+      <div class="lead-photo"><img src="assets/demo-lidar-industrial.webp" alt="Representative LiDAR point-cloud visualization of an industrial site" width="1280" height="853" fetchpriority="high"><span>LiDAR visualization · demonstration</span></div>
+      <div class="lead-panel-body">
+        <h2 id="quick-heading">How can we help?</h2>
+        <p class="lead-intro">Tell us a little about what you need. No obligation, no technical brief required.</p>
+        <form id="quickInquiryForm" method="POST" action="https://formsubmit.co/kwise@wisegeospatial.com" aria-describedby="quick-privacy">
+          <input type="hidden" name="_subject" value="Wise Geospatial — Project Review Request">
+          <input type="hidden" name="_next" value="https://wise-geospatial.com/thanks.html">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_url" value="https://wise-geospatial.com/">
+          <label class="form-honeypot" aria-hidden="true">Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+          <fieldset class="lead-modes full"><legend>I'm interested in</legend><div class="lead-mode-options">
+            <label class="lead-mode"><input type="radio" name="inquiry_type" value="Project review / estimate" checked><span>Project review / estimate</span></label>
+            <label class="lead-mode"><input type="radio" name="inquiry_type" value="Quick question"><span>Quick question</span></label>
+            <label class="lead-mode"><input type="radio" name="inquiry_type" value="Callback"><span>Request a callback</span></label>
+          </div></fieldset>
+          <label class="lead-name">Name<input name="name" autocomplete="name" placeholder="Your name" required maxlength="120"></label>
+          <label class="lead-email">Email<span class="lead-field-note" id="lead-email-note"></span><input name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254"></label>
+          <label class="full lead-phone" id="lead-phone-label">Phone <span class="lead-field-note" id="lead-phone-note">(optional)</span><input name="phone" type="tel" autocomplete="tel" placeholder="(210) 555-0123" maxlength="40"></label>
+          <label class="full"><span id="lead-detail-label">What can we help you with?</span><textarea id="lead-details" name="details" rows="3" maxlength="2000" placeholder="Project location, available data, or what you'd like to accomplish." required></textarea></label>
+          <button class="btn primary full lead-submit" id="lead-submit" type="submit">Request Project Review</button>
+          <p class="lead-privacy full" id="quick-privacy">Sent to Wise Geospatial through FormSubmit. Please omit confidential data. <a href="privacy.html">Privacy</a> · <a href="mailto:kwise@wisegeospatial.com">Email us if you prefer</a>.</p>
+          <p class="lead-status full" role="status" aria-live="polite" hidden></p>
+        </form>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="trust-strip"><div class="container trust-grid"><div><strong>PROCESS</strong><span>LiDAR • imagery • scan data</span></div><div><strong>MODEL</strong><span>Surfaces • point clouds • 3D</span></div><div><strong>MAP</strong><span>GIS • assets • corridors</span></div><div><strong>DELIVER</strong><span>CAD • reports • files</span></div></div></section>
+
+<section class="engagement-strip" aria-labelledby="engagement-title"><div class="container engagement-inner">
+  <div><h2 id="engagement-title">Not sure where to start?</h2><p>Get a recommendation before committing to a scope.</p></div>
+  <div class="engagement-actions"><a href="#quick-inquiry" data-quick-intent="Quick question">Ask a question</a><a href="#quick-inquiry" data-quick-intent="Callback">Request a callback</a><a href="#quote">Send detailed project info</a></div>
+</div></section>
 
 <section class="section intro" id="services">
   <div class="container">
@@ -144,13 +169,13 @@
 
 <section class="section about" id="about"><div class="container about-grid"><div><p class="eyebrow">ABOUT WISE GEOSPATIAL</p><h2>Field experience. Production-ready handoffs.</h2></div><div><p>Wise Geospatial is a San Antonio-based geospatial production partner for contractors and technical teams. We combine FAA Part 107 field capture with hands-on survey-technology and spatial-data experience, then deliver to the client’s formats, naming, QA, and schedule.</p><div class="cred-box"><div><strong>FAA Part 107</strong><span>Commercial UAS operations</span></div><div><strong>100+ UAS Jobs</strong><span>Field capture experience</span></div><div><strong>SAM Active</strong><span>CAGE 24V09</span></div></div><div class="note">Wise Geospatial does not independently provide regulated professional land surveying or engineering. Those services require the appropriate licensed structure.</div></div></div></section>
 
-<section class="section quote" id="quote"><div class="container quote-grid"><div><p class="eyebrow">START A PROJECT</p><h2>Scope one useful deliverable.</h2><p>Send the site or dataset, the decision the team needs to make, and the date it is needed. We’ll help define a pilot quantity check, processing package, or field-capture scope with clear inputs and outputs.</p><div class="booking-card"><span>15-MINUTE INTRO CALL</span><strong>Choose a time that works.</strong><small>Review your project, available data and the clearest next deliverable—without a long sales process.</small><a class="btn calendar-btn booking-link" href="https://calendar.app.google/kaoqQgkgv8akGxPDA" target="_blank" rel="noopener noreferrer">View Available Times</a></div><div class="contact-block"><a href="mailto:kwise@wisegeospatial.com" aria-label="Email Wise Geospatial">kwise@wisegeospatial.com</a><a href="tel:+12109020888" aria-label="Call Wise Geospatial at (210) 902-0888">(210) 902-0888</a><span>San Antonio, Texas • Remote projects welcome</span></div></div><form id="quoteForm" method="POST" action="https://formsubmit.co/kwise@wisegeospatial.com" aria-describedby="form-help"><input type="hidden" name="_subject" value="Wise Geospatial — New Project Inquiry"><input type="hidden" name="_next" value="https://wise-geospatial.com/thanks.html"><input type="hidden" name="_template" value="table"><input type="hidden" name="_url" value="https://wise-geospatial.com/"><label class="form-honeypot" style="display:none" aria-hidden="true">Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label><label>Name<input name="name" autocomplete="name" required placeholder="Your name"></label><label>Company<input name="company" autocomplete="organization" placeholder="Company / organization"></label><label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@company.com"></label><label>Project type<select name="type" required><option>Monthly Construction Quantities / Progress</option><option>Stockpile / Earthwork Volumes</option><option>LiDAR / Point Cloud Processing</option><option>Photogrammetry / Orthomosaic</option><option>GIS / CAD Production Overflow</option><option>Federal / Prime Contractor Geospatial Support</option><option>UAS / Site Documentation</option><option>Energy / ROW / Corridor Mapping</option><option>Property Documentation / Listing Media</option><option>Scanning / Existing Conditions</option><option>Other / Not Sure Yet</option></select></label><label class="full">Project details<textarea name="details" required rows="5" placeholder="Location, available data, desired output, project size, turnaround, or simply what you are trying to solve."></textarea></label><button class="btn primary full" type="submit">Send Project Request</button><p class="form-note full" id="form-help">Send your project details directly to Wise Geospatial. Form submissions are processed by FormSubmit; <a href="privacy.html">see our privacy notice</a>. You can also <a href="mailto:kwise@wisegeospatial.com">email us directly</a>.</p><p class="form-status full" role="status" aria-live="polite"></p></form></div></section>
+<section class="section quote" id="quote"><div class="container quote-grid"><div><p class="eyebrow">START A PROJECT</p><h2>Ready to share project details?</h2><p>Send the site or dataset, the decision the team needs to make, and the date it is needed. We’ll help define a pilot quantity check, processing package, or field-capture scope. If you have plans or sample files, <a class="quote-email-link" href="mailto:kwise@wisegeospatial.com?subject=Wise%20Geospatial%20Project%20Documents">email us to arrange a secure handoff</a>.</p><div class="booking-card"><span>15-MINUTE INTRO CALL</span><strong>Choose a time that works.</strong><small>Review your project, available data and the clearest next deliverable—without a long sales process.</small><a class="btn calendar-btn booking-link" href="https://calendar.app.google/kaoqQgkgv8akGxPDA" target="_blank" rel="noopener noreferrer">View Available Times</a></div><div class="contact-block"><a href="mailto:kwise@wisegeospatial.com" aria-label="Email Wise Geospatial">kwise@wisegeospatial.com</a><a href="tel:+12109020888" aria-label="Call Wise Geospatial at (210) 902-0888">(210) 902-0888</a><span>San Antonio, Texas • Remote projects welcome</span></div></div><form id="quoteForm" method="POST" action="https://formsubmit.co/kwise@wisegeospatial.com" aria-describedby="form-help"><input type="hidden" name="_subject" value="Wise Geospatial — New Project Inquiry"><input type="hidden" name="_next" value="https://wise-geospatial.com/thanks.html"><input type="hidden" name="_template" value="table"><input type="hidden" name="_url" value="https://wise-geospatial.com/"><label class="form-honeypot" style="display:none" aria-hidden="true">Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label><label>Name<input name="name" autocomplete="name" required placeholder="Your name"></label><label>Company<input name="company" autocomplete="organization" placeholder="Company / organization"></label><label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@company.com"></label><label>Project type<select name="type" required><option>Monthly Construction Quantities / Progress</option><option>Stockpile / Earthwork Volumes</option><option>LiDAR / Point Cloud Processing</option><option>Photogrammetry / Orthomosaic</option><option>GIS / CAD Production Overflow</option><option>Federal / Prime Contractor Geospatial Support</option><option>UAS / Site Documentation</option><option>Energy / ROW / Corridor Mapping</option><option>Property Documentation / Listing Media</option><option>Scanning / Existing Conditions</option><option>Other / Not Sure Yet</option></select></label><label class="full">Project details<textarea name="details" required rows="5" placeholder="Location, available data, desired output, project size, turnaround, or simply what you are trying to solve."></textarea></label><button class="btn primary full" type="submit">Send Project Request</button><p class="form-note full" id="form-help">Send your project details directly to Wise Geospatial. Form submissions are processed by FormSubmit; <a href="privacy.html">see our privacy notice</a>. You can also <a href="mailto:kwise@wisegeospatial.com">email us directly</a>.</p><p class="form-status full" role="status" aria-live="polite"></p></form></div></section>
 </main>
 
 <footer><div class="container footer-wrap"><a class="brand footer-brand" href="#top" aria-label="Back to top"><strong>WISE</strong><small>GEOSPATIAL</small></a><div>© <span id="year"></span> Wise Geospatial • San Antonio, Texas</div><div><a href="work-samples.html">Work Samples</a> · <a href="federal-contracting.html">Federal Work</a> · <a href="privacy.html">Privacy</a></div><div class="footer-contact"><a class="booking-link" href="https://calendar.app.google/kaoqQgkgv8akGxPDA" target="_blank" rel="noopener noreferrer">Book a 15-minute call</a><a href="https://droners.io/accounts/wisegeotx/" target="_blank" rel="noopener noreferrer">View our Droners.io pilot profile</a><a href="mailto:kwise@wisegeospatial.com">kwise@wisegeospatial.com</a><a href="tel:+12109020888">(210) 902-0888</a></div></div></footer>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfessionalService","name":"Wise Geospatial","url":"https://wise-geospatial.com/","logo":"https://wise-geospatial.com/assets/wise-geospatial-compass-orbit-logo.png","image":"https://wise-geospatial.com/assets/demo-lidar-industrial.webp","email":"kwise@wisegeospatial.com","telephone":"+1-210-902-0888","address":{"@type":"PostalAddress","addressLocality":"San Antonio","addressRegion":"TX","addressCountry":"US"},"geo":{"@type":"GeoCoordinates","latitude":29.4241,"longitude":-98.4936},"areaServed":[{"@type":"City","name":"San Antonio"},{"@type":"AdministrativeArea","name":"Texas"}],"description":"San Antonio-based UAS capture, property documentation and geospatial production support including LiDAR, photogrammetry, point-cloud processing, GIS, CAD, scanning and remote-sensing data processing.","hasOfferCatalog":{"@type":"OfferCatalog","name":"Wise Geospatial services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"UAS mapping and site documentation"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Property documentation and listing media"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"LiDAR and point-cloud processing"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"GIS and CAD production support"}}]}}
 </script>
-<script src="script.js?v=subcontracting-20261028"></script>
+<script src="script.js?v=engagement-20261218"></script>
 </body>
 </html>
