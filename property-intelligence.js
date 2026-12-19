@@ -23,8 +23,11 @@
 
   const API = "https://services.arcgis.com/g1fRTDLeMgspWrYp/ArcGIS/rest/services/BCAD_Parcels/FeatureServer/0/query";
   const FIELDS = "OBJECTID,PropID,Situs,legal_acre,LandSqft";
+  const IMAGERY = "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage";
+  const ELEVATION = "https://epqs.nationalmap.gov/v1/json";
   const directionWords = new Set(["N","S","E","W","NE","NW","SE","SW","NORTH","SOUTH","EAST","WEST","NORTHEAST","NORTHWEST","SOUTHEAST","SOUTHWEST"]);
   let sequence = 0, activeLookup = null, activeGeometry = null, matches = [], currentAddress = "", lookupState = "manual", editingContactAddress = false, demoMode = false, emailDraft = "";
+  let mapContext=null, elevationController=null;
   const form = $("piInquiryForm"), lookupAddress = $("pi-address"), inquiryAddress = $("pi-inquiry-address");
   const statuses = {
     manual:"Manual request (no lookup)",
@@ -70,6 +73,7 @@
     } finally { clearTimeout(timer); }
   }
   function resetMatch() {
+    resetMapContext();
     $("pi-result-data").hidden = true;
     $("pi-map").hidden = true;
     $("pi-map-loading").hidden = true;
@@ -93,32 +97,160 @@
       ? Number(value).toLocaleString("en-US",{maximumFractionDigits:places})
       : "Not reported";
   }
-  function drawParcel(rings) {
-    const valid = Array.isArray(rings) ? rings.map(r => Array.isArray(r) ? r.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])) : []).filter(r=>r.length>=3) : [];
-    if (!valid.length) return false;
-    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
-    for (const ring of valid) for (const [x,y] of ring) {minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
-    if (!(maxX>minX && maxY>minY)) return false;
-    const canvas=$("pi-canvas"), ctx=canvas.getContext("2d");
-    if (!ctx) return false;
-    const w=canvas.width,h=canvas.height, pad=45, scale=Math.min((w-pad*2)/(maxX-minX),(h-pad*2)/(maxY-minY));
-    const cx=(minX+maxX)/2,cy=(minY+maxY)/2;
-    const pt=([x,y])=>[w/2+(x-cx)*scale,h/2-(y-cy)*scale];
-    ctx.clearRect(0,0,w,h);
-    ctx.fillStyle="#0b1d29";ctx.fillRect(0,0,w,h);
-    ctx.strokeStyle="#1e3947";ctx.lineWidth=1;
-    for(let x=0;x<w;x+=38){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
-    for(let y=0;y<h;y+=38){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
-    ctx.beginPath();
-    for (const r of valid) {const [x,y]=pt(r[0]);ctx.moveTo(x,y);for(const p of r.slice(1)){const [px,py]=pt(p);ctx.lineTo(px,py);}ctx.closePath();}
-    ctx.fillStyle="rgba(54,218,212,.22)";ctx.fill("evenodd");
-    ctx.strokeStyle="#5ce5eb";ctx.lineWidth=2.8;ctx.lineJoin="round";ctx.stroke();
-    // A simple north indicator; no survey dimensions or legal lines.
-    ctx.fillStyle="#edf8fb";ctx.textAlign="center";ctx.font="700 16px Manrope, sans-serif";ctx.fillText("N",w-35,26);
-    ctx.beginPath();ctx.moveTo(w-35,36);ctx.lineTo(w-25,58);ctx.lineTo(w-35,53);ctx.lineTo(w-45,58);ctx.closePath();ctx.fill();
-    ctx.textAlign="left";ctx.font="600 12px Manrope, sans-serif";ctx.fillStyle="#c6dde7";ctx.fillText("APPRAISAL GIS • PRELIMINARY",14,h-13);
-    return true;
+  function resetMapContext() {
+    if(elevationController)elevationController.abort();
+    elevationController=null;mapContext=null;
+    $("pi-aerial-layer").replaceChildren();
+    $("pi-spot-legend").hidden=true;
+    $("pi-inquiry-imagery").value="";
+    $("pi-inquiry-elevation").value="";
+    $("pi-elevation-value").textContent="Checking USGS…";
+    $("pi-elevation-note").textContent="Looking up one representative point within the displayed GIS outline.";
+    $("pi-imagery-status").textContent="";
   }
+  function syncContextFields() {
+    const c=mapContext;
+    const correct=!!c&&!demoMode&&lookupState==="match"&&inquiryAddress.value.trim()===currentAddress;
+    $("pi-inquiry-imagery").value=correct&&c.imagerySeen?"USGS/USDA NAIP imagery preview available":"";
+    $("pi-inquiry-elevation").value=correct&&Number.isFinite(c.elevation)?"Approx. "+Math.round(c.elevation)+" ft at one public GIS parcel sample point (USGS 3DEP; not surveyed)":"";
+    updateEmailFallback();
+  }
+  // Find a representative point inside the public polygon using even-odd scanline intersections.
+  function samplePoint(rings,bounds) {
+    let best=null, span=0;
+    for(const fraction of [.5,.25,.75,.125,.875,.0625,.9375]){
+      const y=bounds.minY+(bounds.maxY-bounds.minY)*fraction, xs=[];
+      for(const ring of rings)for(let i=0;i<ring.length;i++){
+        const [x1,y1]=ring[i],[x2,y2]=ring[(i+1)%ring.length];
+        if((y1>y)!==(y2>y))xs.push(x1+(x2-x1)*(y-y1)/(y2-y1));
+      }
+      xs.sort((a,b)=>a-b);
+      for(let i=0;i+1<xs.length;i+=2)if(xs[i+1]-xs[i]>span){span=xs[i+1]-xs[i];best=[(xs[i]+xs[i+1])/2,y];}
+    }
+    return best;
+  }
+  function viewExtent(c) {
+    const canvas=$("pi-canvas"), ratio=canvas.width/canvas.height, b=c.bounds;
+    const cx=(b.minX+b.maxX)/2,cy=(b.minY+b.maxY)/2;
+    const width=Math.max((b.maxX-b.minX)/.72,(b.maxY-b.minY)*ratio/.72,150*ratio)*(c.wide?2.1:1);
+    const height=width/ratio;
+    return [cx-width/2,cy-height/2,cx+width/2,cy+height/2];
+  }
+  function paintMap(c) {
+    if(mapContext!==c)return;
+    const canvas=$("pi-canvas"),ctx=canvas.getContext("2d");if(!ctx)return;
+    const w=canvas.width,h=canvas.height,e=viewExtent(c),aerial=c.mode==="aerial"&&c.image;
+    const pt=([x,y])=>[(x-e[0])/(e[2]-e[0])*w,(e[3]-y)/(e[3]-e[1])*h];
+    ctx.clearRect(0,0,w,h);
+    $("pi-aerial-layer").hidden=!aerial;
+    $("pi-aerial-mode").setAttribute("aria-pressed",String(c.mode==="aerial"));
+    $("pi-outline-mode").setAttribute("aria-pressed",String(c.mode==="outline"));
+    $("pi-wide-mode").setAttribute("aria-pressed",String(c.wide));
+    $("pi-wide-mode").textContent=c.wide?"Site view":"Wider view";
+    if(!aerial){
+      ctx.fillStyle="#0b1d29";ctx.fillRect(0,0,w,h);
+      ctx.strokeStyle="#1e3947";ctx.lineWidth=1;
+      for(let x=0;x<w;x+=38){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+      for(let y=0;y<h;y+=38){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+    }
+    ctx.beginPath();
+    for(const r of c.rings){const [x,y]=pt(r[0]);ctx.moveTo(x,y);for(const p of r.slice(1)){const [px,py]=pt(p);ctx.lineTo(px,py);}ctx.closePath();}
+    ctx.fillStyle=aerial?"rgba(39,224,231,.17)":"rgba(54,218,212,.22)";ctx.fill("evenodd");
+    ctx.lineJoin="round";
+    if(aerial){ctx.strokeStyle="rgba(4,16,23,.92)";ctx.lineWidth=6;ctx.stroke();}
+    ctx.strokeStyle="#62f2f0";ctx.lineWidth=3;ctx.stroke();
+    if(c.sample&&Number.isFinite(c.elevation)){
+      const [sx,sy]=pt(c.sample);
+      ctx.beginPath();ctx.arc(sx,sy,7,0,Math.PI*2);ctx.fillStyle="#ffda79";ctx.fill();ctx.strokeStyle="#15202a";ctx.lineWidth=2;ctx.stroke();
+    }
+    $("pi-spot-legend").hidden=!Number.isFinite(c.elevation);
+    ctx.fillStyle="rgba(4,18,26,.86)";ctx.fillRect(w-63,10,52,60);ctx.fillRect(6,h-32,aerial?280:202,25);
+    ctx.fillStyle="#edf8fb";ctx.textAlign="center";ctx.font="700 17px Manrope, sans-serif";ctx.fillText("N",w-37,29);
+    ctx.beginPath();ctx.moveTo(w-37,37);ctx.lineTo(w-27,59);ctx.lineTo(w-37,54);ctx.lineTo(w-47,59);ctx.closePath();ctx.fill();
+    ctx.textAlign="left";ctx.font="600 12px Manrope, sans-serif";ctx.fillStyle="#e5f4f8";ctx.fillText(aerial?"USGS / USDA NAIP • APPRAISAL GIS":"APPRAISAL GIS • PRELIMINARY",14,h-15);
+    canvas.setAttribute("aria-label",(aerial?"Public aerial imagery with":"North-up diagram showing")+" the approximate appraisal parcel outline"+(Number.isFinite(c.elevation)?" and a representative estimated ground elevation point.":".")+" Not a survey.");
+  }
+  function requestAerial(c) {
+    if(!c||mapContext!==c)return;
+    const load=++c.loadId;c.image=null;c.loading=true;
+    $("pi-aerial-layer").replaceChildren();
+    $("pi-imagery-status").textContent="Loading public aerial imagery…";
+    paintMap(c);
+    const extent=viewExtent(c), canvas=$("pi-canvas"), url=new URL(IMAGERY);
+    for(const [k,v] of Object.entries({bbox:extent.map(n=>n.toFixed(3)).join(","),bboxSR:3857,imageSR:3857,size:canvas.width+","+canvas.height,format:"jpg",f:"image"}))url.searchParams.set(k,v);
+    const img=new Image();img.alt="";img.referrerPolicy="no-referrer";
+    let completed=false;
+    const finish=success=>{
+      if(completed)return;completed=true;clearTimeout(timer);img.onload=null;img.onerror=null;
+      if(mapContext!==c||c.loadId!==load)return;
+      c.loading=false;
+      if(success&&img.naturalWidth>0&&Math.abs(img.naturalWidth/img.naturalHeight-canvas.width/canvas.height)<.03){
+        c.image=img;c.imagerySeen=true;$("pi-aerial-layer").replaceChildren(img);
+        $("pi-imagery-status").textContent=c.mode==="aerial"?"Public aerial imagery displayed.":"Aerial imagery is available; outline view selected.";
+        emit("property_imagery_result",{imagery_status:"available",lookup_mode:demoMode?"example":"visitor"});
+      }else{
+        c.image=null;
+        $("pi-imagery-status").textContent="Aerial imagery is unavailable right now. The public parcel outline is still displayed. Select Aerial to retry.";
+        emit("property_imagery_result",{imagery_status:"unavailable",lookup_mode:demoMode?"example":"visitor"});
+      }
+      paintMap(c);syncContextFields();
+    };
+    const timer=setTimeout(()=>finish(false),12000);
+    img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=url.href;
+  }
+  async function requestElevation(c) {
+    if(!c.sample){
+      $("pi-elevation-value").textContent="Not available";$("pi-elevation-note").textContent="A representative point could not be located in the public polygon.";return;
+    }
+    // EPSG:3857 Web Mercator to geographic longitude and latitude.
+    const R=6378137,[x,y]=c.sample,lon=x/R*180/Math.PI,lat=(2*Math.atan(Math.exp(y/R))-Math.PI/2)*180/Math.PI;
+    const url=new URL(ELEVATION);
+    for(const [k,v] of Object.entries({x:lon.toFixed(7),y:lat.toFixed(7),wkid:4326,units:"Feet",includeDate:"false"}))url.searchParams.set(k,v);
+    const controller=new AbortController();elevationController=controller;
+    const timer=setTimeout(()=>controller.abort(),10000);
+    try{
+      const response=await fetch(url,{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer"});
+      if(!response.ok)throw Error("Elevation data unavailable");
+      const result=await response.json(), value=Number(result.value);
+      if(result.value==null||String(result.value).trim()===""||!Number.isFinite(value)||value< -1500||value>30000)throw Error("Invalid elevation");
+      if(mapContext!==c)return;
+      c.elevation=value;
+      $("pi-elevation-value").textContent="≈ "+Math.round(value).toLocaleString("en-US")+" ft";
+      $("pi-elevation-note").textContent="USGS 3DEP estimate at the marked point within the public parcel outline. Not a sitewide elevation range.";
+      emit("property_elevation_result",{elevation_status:"available",lookup_mode:demoMode?"example":"visitor"});
+    }catch(_){
+      if(mapContext!==c)return;
+      $("pi-elevation-value").textContent="Not available";
+      $("pi-elevation-note").textContent="The public elevation service did not return a usable result. Ask about a terrain review.";
+      emit("property_elevation_result",{elevation_status:"unavailable",lookup_mode:demoMode?"example":"visitor"});
+    }finally{clearTimeout(timer);if(mapContext===c){paintMap(c);syncContextFields();}}
+  }
+  function drawParcel(rings) {
+    const valid=Array.isArray(rings)?rings.map(r=>Array.isArray(r)?r.filter(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1])):[]).filter(r=>r.length>=3):[];
+    if(!valid.length||!$("pi-canvas").getContext("2d"))return false;
+    const bounds={minX:Infinity,maxX:-Infinity,minY:Infinity,maxY:-Infinity};
+    for(const ring of valid)for(const [x,y] of ring){bounds.minX=Math.min(bounds.minX,x);bounds.maxX=Math.max(bounds.maxX,x);bounds.minY=Math.min(bounds.minY,y);bounds.maxY=Math.max(bounds.maxY,y);}
+    if(!(bounds.maxX>bounds.minX&&bounds.maxY>bounds.minY))return false;
+    const c={rings:valid,bounds,sample:samplePoint(valid,bounds),wide:false,mode:"aerial",image:null,loading:false,loadId:0,imagerySeen:false,elevation:null};
+    mapContext=c;paintMap(c);requestAerial(c);void requestElevation(c);return true;
+  }
+  $("pi-aerial-mode").addEventListener("click",()=>{
+    const c=mapContext;if(!c)return;c.mode="aerial";
+    if(!c.image&&!c.loading)requestAerial(c);else paintMap(c);
+    if(c.image)$("pi-imagery-status").textContent="Public aerial imagery displayed.";
+    emit("property_map_mode",{map_mode:"aerial"});
+  });
+  $("pi-outline-mode").addEventListener("click",()=>{
+    const c=mapContext;if(!c)return;c.mode="outline";paintMap(c);
+    if(c.image)$("pi-imagery-status").textContent="Outline view selected; aerial imagery is available.";
+    emit("property_map_mode",{map_mode:"outline"});
+  });
+  $("pi-wide-mode").addEventListener("click",()=>{
+    const c=mapContext;if(!c)return;c.wide=!c.wide;++c.loadId;c.image=null;c.loading=false;
+    $("pi-aerial-layer").replaceChildren();paintMap(c);
+    if(c.mode==="aerial")requestAerial(c);else $("pi-imagery-status").textContent="Outline view selected. Select Aerial for imagery at this extent.";
+    emit("property_map_extent",{map_extent:c.wide?"wide":"site"});
+  });
   function setCandidate(a, requested) {
     const id=a.PropID == null ? "" : String(a.PropID), address=String(a.Situs||"").trim();
     $("pi-result-data").hidden=false;$("pi-empty").hidden=true;$("pi-unmatched").hidden=true;
@@ -138,6 +270,7 @@
     }
     state("match",demoMode?"Here is an example of the public parcel data you can explore. Enter your own address above to look up your property.":"A public parcel result is available. Verify that the address below is your intended property.",demoMode?"Example preview":"Suggested match");
     if(demoMode)$("pi-inquiry-status").value=statuses.manual;
+    syncContextFields();
   }
   async function selectParcel(index) {
     if (activeGeometry) activeGeometry.abort();
@@ -219,6 +352,8 @@
     const detail=$("pi-details").value.trim().slice(0,500), preferred=$("pi-contact").value, phone=$("pi-phone").disabled?"":$("pi-phone").value.trim();
     const lines=["Hello Kyle,","I'd like to discuss a property with Wise Geospatial.","", "Property: "+(address||"[enter property location]"), "Project goal: "+(purpose||"[enter goal]")];
     if (matched) lines.push("Suggested public parcel: "+matched+(parcel?" (#"+parcel+")":""));
+    if($("pi-inquiry-imagery").value)lines.push($("pi-inquiry-imagery").value);
+    if($("pi-inquiry-elevation").value)lines.push($("pi-inquiry-elevation").value);
     if (detail) lines.push("Additional details: "+detail);
     lines.push("Preferred follow-up: "+preferred);
     if (phone) lines.push("Phone: "+phone);
@@ -238,7 +373,7 @@
     if (inquiryAddress.value.trim()!==currentAddress && currentAddress && !demoMode) {
       editingContactAddress=true;
       $("pi-inquiry-parcel").value="";$("pi-inquiry-match").value="";$("pi-prefill").hidden=true;
-      $("pi-inquiry-status").value=statuses.changed;lookupState="changed";
+      $("pi-inquiry-status").value=statuses.changed;lookupState="changed";syncContextFields();
       if(activeGeometry)activeGeometry.abort();$("pi-map-loading").hidden=true;
       if($("pi-search-button").disabled){if(activeLookup)activeLookup.abort();++sequence;$("pi-search-button").disabled=false;$("pi-search-button").textContent="Look Up Property";$("pi-example").disabled=false;state("changed","You edited the inquiry location. Send your request for manual review, or search the correct address.","Manual review");$("pi-unmatched").hidden=false;}
     }
@@ -254,6 +389,8 @@
     if (editingContactAddress && !demoMode) {const selected=$("pi-match-select").value;const chosen=matches.length===1?matches[0]:matches[Number(selected)];if(chosen?.attributes)setCandidate(chosen.attributes,currentAddress);}
     focusInquiry("parcel_result");
   });
+  $("pi-terrain-cta").addEventListener("click",e=>{e.preventDefault();$("pi-purpose").value="Terrain / LiDAR / elevation data";document.querySelectorAll("[data-purpose]").forEach(item=>item.setAttribute("aria-pressed",String(item.dataset.purpose===$("pi-purpose").value)));updateEmailFallback();emit("property_purpose_selected",{project_purpose:$("pi-purpose").value,entry_point:"elevation_preview"});focusInquiry("terrain_preview");});
+  $("pi-print-preview").addEventListener("click",()=>{emit("property_preview_print",{lookup_mode:demoMode?"example":"visitor"});window.print();});
   $("pi-unmatched-cta").addEventListener("click",e=>{e.preventDefault();focusInquiry("manual_result");});
   for(const button of document.querySelectorAll("[data-purpose]")){
     button.addEventListener("click",()=>{
@@ -283,6 +420,7 @@
   window.addEventListener("pageshow",()=>{submitting=false;$("pi-submit").disabled=false;$("pi-submit-status").hidden=true;});
   form.addEventListener("submit",e=>{
     if(submitting){e.preventDefault();return;}submitting=true;$("pi-submit").disabled=true;$("pi-submit-status").hidden=false;
+    syncContextFields();
     // Standard form POST handles the real delivery. Do not claim success in browser before the provider returns.
     emit("property_inquiry_submit_attempt",{project_purpose:$("pi-purpose").value,lookup_status:demoMode?"manual":lookupState,preferred_contact:$("pi-contact").value});
     try{sessionStorage.setItem("wg_property_inquiry_attempt",JSON.stringify({timestamp:Date.now(),lookup_status:demoMode?"manual":lookupState,project_purpose:$("pi-purpose").value}));}catch(_){}

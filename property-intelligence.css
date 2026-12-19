@@ -169,3 +169,50 @@
 .pi-opportunities{grid-area:opportunities}
 .pi-demo-notice{font-size:13px;padding:10px 12px;background:#fff1dc;color:#74511c;border:1px solid #e7cfa7;border-radius:6px;margin:0 0 14px;line-height:1.45}
 @media(max-width:900px){.pi-grid{grid-template-areas:"results" "inquiry" "opportunities";grid-template-rows:auto auto auto}}
+
+/* Public aerial and elevation context — independent, progressive enhancement */
+.pi-context{margin:16px 0 0}
+.pi-context-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pi-context-header h3{font-size:19px;line-height:1.3;color:#173e4d;margin:0}
+.pi-map-controls{display:flex;gap:5px;flex-wrap:wrap}
+.pi-map-controls button{min-height:40px;padding:8px 10px;background:#fff;border:1px solid #a1bfc8;border-radius:6px;color:#245766;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.pi-map-controls button[aria-pressed="true"]{background:#14566a;border-color:#14566a;color:#fff}
+.pi-map-controls button:hover{border-color:#187789}
+.pi-map-stage{position:relative;background:#0b1d29;isolation:isolate}
+.pi-aerial-layer{position:absolute;inset:0;overflow:hidden;z-index:0}
+.pi-aerial-layer img{display:block;width:100%;height:100%;object-fit:fill}
+.pi-map-stage canvas{position:relative;z-index:1}
+.pi-spot-legend{display:flex;align-items:center;gap:6px}
+.pi-spot-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #101b21;background:#ffda79}
+.pi-imagery-status{font-size:13px;line-height:1.4;font-weight:650;margin:9px 0 3px;color:#335a69}
+.pi-layer-source{font-size:12px;line-height:1.45;color:#5c7480;margin:5px 0 10px}
+.pi-layer-source a{color:#116a7b;font-weight:800;text-decoration:underline;text-underline-offset:2px}
+.pi-elevation{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:13px 0 6px;padding:15px;background:#eff7f8;border:1px solid #c7dfe4;border-radius:8px}
+.pi-elevation h3{font-size:14px;color:#3a6776;margin:0 0 3px;line-height:1.35}
+.pi-elevation-value{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(21px,3vw,29px);line-height:1.15;color:#133f50;margin:0 0 4px}
+.pi-elevation p{font-size:12px;color:#53717d;margin:0;line-height:1.4;max-width:305px}
+.pi-terrain-cta{display:inline-flex;align-items:center;justify-content:center;padding:10px 12px;border:1px solid #93b6bf;border-radius:6px;font-weight:800;color:#165b69;background:#fff;font-size:13px;line-height:1.35;text-align:center;flex:0 0 38%}
+.pi-terrain-cta:hover{background:#def4f6;border-color:#116a7b}
+.pi-print-preview{display:block;margin:9px auto 0;background:transparent;border:0;color:#116a7b;font:inherit;font-weight:800;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:5px}
+.pi-print-contact{display:none}
+@media(max-width:560px){
+ .pi-context-header{align-items:flex-start}
+ .pi-map-controls{width:100%}
+ .pi-map-controls button{flex:1;min-height:44px;padding:8px 7px}
+ .pi-elevation{display:grid;grid-template-columns:1fr;padding:12px;gap:8px}
+ .pi-terrain-cta{min-height:44px}
+ .pi-elevation p{max-width:none}
+}
+@media print{
+ .pi-page{background:white!important;color:#183743!important}
+ .pi-page .site-header,.pi-hero,.pi-inquiry,.pi-opportunities,.pi-page footer,.pi-page .contact-dock,.pi-page .skip-link,.pi-map-controls,.pi-map-loading,.pi-imagery-status,.pi-terrain-cta,.pi-goal-options,.pi-result-cta,.pi-result-call,.pi-print-preview,.pi-next-step>h3,.pi-next-step>p,.pi-matches,.pi-unmatched{display:none!important}
+ .pi-workspace{background:white!important;padding:0}
+ .pi-grid{display:block!important}
+ .pi-results-panel{border:0!important;box-shadow:none!important;padding:0}
+ .pi-page .container{width:100%!important;max-width:none!important}
+ .pi-page .pi-results-panel::before{content:"WISE GEOSPATIAL | PRELIMINARY PROPERTY PREVIEW";display:block;font-size:14pt;font-weight:800;margin-bottom:12pt}
+ .pi-map,.pi-elevation,.pi-metrics,.pi-disclaimer,.pi-source{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .pi-map-stage{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .pi-next-step{background:white;padding:10pt 0;border:0;margin:0}
+ .pi-print-contact{display:grid;gap:3pt;border-top:1px solid #78919a;padding:10pt 0;font-size:10pt;color:#173743}
+}

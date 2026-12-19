@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Look up a Bexar County property address for a preliminary public GIS parcel preview. Request a personalized property intelligence review from Wise Geospatial in San Antonio.">
+  <meta name="description" content="Look up a Bexar County property for a preliminary parcel outline, public aerial imagery and estimated ground elevation. Request a personalized review from Wise Geospatial in San Antonio.">
   <meta name="theme-color" content="#08131b">
   <link rel="canonical" href="https://wise-geospatial.com/property-intelligence.html">
   <meta property="og:type" content="website">
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=engagement-20261218">
-  <link rel="stylesheet" href="property-intelligence.css?v=20261218-v3">
+  <link rel="stylesheet" href="property-intelligence.css?v=20261218-v4">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-041DCY5B3D"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-041DCY5B3D');</script>
 </head>
@@ -35,7 +35,7 @@
       <div>
         <p class="eyebrow">WISE GEOSPATIAL · PROPERTY INTELLIGENCE</p>
         <h1>Start with an address.<br><span>See the possibilities.</span></h1>
-        <p class="pi-lead">Find preliminary parcel information, explore the property outline, and get help identifying what mapping, aerial data or site documentation your project needs.</p>
+        <p class="pi-lead">Explore the public parcel outline, aerial imagery and an estimated ground elevation, then ask Wise Geospatial about your project.</p>
         <div class="pi-scope"><strong>Instant lookup: Bexar County, TX</strong><span>Personalized reviews available for other locations.</span></div>
       </div>
       <div class="pi-search-card">
@@ -46,7 +46,7 @@
           <input id="pi-address" type="text" autocomplete="street-address" maxlength="180" required placeholder="e.g. 100 Military Plaza, San Antonio">
           <button id="pi-search-button" class="btn primary" type="submit">Look Up Property</button>
           <button type="button" id="pi-example" class="pi-example">Try an example: San Antonio City Hall</button>
-          <p class="pi-search-note" id="pi-search-note">Only the street search terms are sent to the public parcel GIS provider. No contact information is required to look up a parcel.</p>
+          <p class="pi-search-note" id="pi-search-note">Street search terms go to the public parcel GIS provider; matched parcel coordinates may be used to retrieve public imagery and terrain data from USGS. No contact information is required.</p>
         </form>
         <a href="#property-request" id="pi-manual-link" class="pi-manual-link">Outside Bexar County or no street address? Request a manual review.</a>
       </div>
@@ -70,13 +70,23 @@
             <div class="pi-match-title"><h3 id="pi-matched-address"></h3><p>Confirm the matched address before requesting a review.</p></div>
             <dl class="pi-metrics"><div><dt>Appraisal property ID</dt><dd id="pi-parcel-id">—</dd></div><div><dt>Reported legal acreage</dt><dd id="pi-acres">—</dd></div><div><dt>Reported land area</dt><dd id="pi-sqft">—</dd></div></dl>
             <div class="pi-map-loading" id="pi-map-loading" role="status" hidden><span aria-hidden="true"></span> Loading public parcel outline…</div>
-            <figure class="pi-map" id="pi-map" hidden>
-              <canvas id="pi-canvas" width="760" height="370" role="img" aria-label="North-up diagram of the public appraisal GIS parcel outline. Not a survey."></canvas>
-              <figcaption><span class="pi-legend"><i aria-hidden="true"></i> Appraisal GIS parcel outline</span><span>North up · schematic, not survey scale</span></figcaption>
-            </figure>
+            <section class="pi-context" id="pi-map" aria-labelledby="pi-context-title" hidden>
+              <div class="pi-context-header"><h3 id="pi-context-title">Explore the property</h3><div class="pi-map-controls" role="group" aria-label="Property map view"><button id="pi-aerial-mode" type="button" aria-pressed="true">Aerial</button><button id="pi-outline-mode" type="button" aria-pressed="false">Outline</button><button id="pi-wide-mode" type="button" aria-pressed="false">Wider view</button></div></div>
+              <figure class="pi-map">
+                <div class="pi-map-stage"><div id="pi-aerial-layer" class="pi-aerial-layer" aria-hidden="true"></div><canvas id="pi-canvas" width="760" height="370" role="img" aria-label="North-up diagram of the public appraisal GIS parcel outline. Not a survey."></canvas></div>
+                <figcaption><span class="pi-legend"><i aria-hidden="true"></i> Approximate appraisal parcel</span><span>North up · not survey scale</span><span class="pi-spot-legend" id="pi-spot-legend" hidden><i aria-hidden="true"></i> Elevation sample point</span></figcaption>
+              </figure>
+              <p class="pi-imagery-status" id="pi-imagery-status" role="status" aria-live="polite"></p>
+              <p class="pi-layer-source">Imagery: <a href="https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer" rel="noopener noreferrer" target="_blank">USGS / USDA NAIP</a>. Image acquisition dates and resolution vary; current conditions may differ.</p>
+              <div class="pi-elevation">
+                <div><h3>Estimated ground elevation</h3><div class="pi-elevation-value" id="pi-elevation-value" role="status" aria-live="polite">Checking USGS…</div><p id="pi-elevation-note">Looking up one representative point within the displayed GIS outline.</p></div>
+                <a class="pi-terrain-cta" href="#property-request" id="pi-terrain-cta">Request a terrain &amp; LiDAR review</a>
+              </div>
+              <p class="pi-layer-source">Elevation: <a href="https://epqs.nationalmap.gov/v1/docs/" target="_blank" rel="noopener noreferrer">USGS 3DEP Elevation Point Query Service</a>. Indicative only; not a surveyed elevation, site slope, or flood assessment.</p>
+            </section>
             <p class="pi-map-unavailable" id="pi-map-unavailable" hidden>Parcel record located; a usable public polygon was not returned.</p>
             <div class="pi-source"><strong>Source:</strong> <a href="https://services.arcgis.com/g1fRTDLeMgspWrYp/ArcGIS/rest/services/BCAD_Parcels/FeatureServer/0" target="_blank" rel="noopener noreferrer">Public BCAD parcel layer</a> · <span id="pi-source-date"></span>. Area is the reported appraisal attribute, not a surveyed measurement.</div>
-            <div class="pi-next-step"><h3>What would you like to know about this property?</h3><p>Choose a goal and we’ll carry the parcel information into your inquiry.</p><div class="pi-goal-options"><button type="button" data-purpose="Property research / due diligence">Find records &amp; property details</button><button type="button" data-purpose="Terrain / LiDAR / elevation data">Explore terrain &amp; elevation</button><button type="button" data-purpose="Site development / planning">Plan a site or project</button><button type="button" data-purpose="Aerial mapping / property documentation">Get aerial imagery or mapping</button></div><a class="btn pi-result-cta" href="#property-request" id="pi-use-match">Ask Kyle About This Property</a><a class="pi-result-call" href="tel:+12109020888">Prefer to talk? Call (210) 902-0888</a></div>
+            <div class="pi-next-step"><h3>What would you like to know about this property?</h3><p>Choose a goal and we’ll carry the parcel information into your inquiry.</p><div class="pi-goal-options"><button type="button" data-purpose="Property research / due diligence">Find records &amp; property details</button><button type="button" data-purpose="Terrain / LiDAR / elevation data">Explore terrain &amp; elevation</button><button type="button" data-purpose="Site development / planning">Plan a site or project</button><button type="button" data-purpose="Aerial mapping / property documentation">Get aerial imagery or mapping</button></div><a class="btn pi-result-cta" href="#property-request" id="pi-use-match">Ask Kyle About This Property</a><button type="button" class="pi-print-preview" id="pi-print-preview">Print / save preliminary preview</button><div class="pi-print-contact"><strong>Want a more detailed property review?</strong><span>Wise Geospatial · kwise@wisegeospatial.com · (210) 902-0888</span><span>wise-geospatial.com/property-intelligence.html</span></div><a class="pi-result-call" href="tel:+12109020888">Prefer to talk? Call (210) 902-0888</a></div>
           </div>
           <div id="pi-unmatched" class="pi-unmatched" hidden><strong>Let’s look into it together.</strong><p>Send your location to Kyle for a manual review. No instant match is needed.</p><a class="btn pi-result-cta" id="pi-unmatched-cta" href="#property-request">Get Help With This Property</a><a class="pi-result-call" href="tel:+12109020888">Or call (210) 902-0888</a><button type="button" class="pi-retry" id="pi-retry" hidden>Retry public parcel lookup</button></div>
           <div class="pi-disclaimer">Appraisal GIS boundaries are approximate. This tool does not establish ownership, legal boundaries, easements, setbacks, flood risk, elevation accuracy, or development suitability. A licensed professional and authoritative records may be required.</div>
@@ -92,6 +102,8 @@
           <input type="hidden" name="source" value="Property Intelligence tool">
           <input type="hidden" name="public_parcel_id" id="pi-inquiry-parcel">
           <input type="hidden" name="matched_gis_address" id="pi-inquiry-match">
+          <input type="hidden" name="public_imagery_preview" id="pi-inquiry-imagery">
+          <input type="hidden" name="public_elevation_preview" id="pi-inquiry-elevation">
           <input type="hidden" name="lookup_status" id="pi-inquiry-status" value="Manual request (no lookup)">
           <label class="form-honeypot" aria-hidden="true">Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label>
           <div class="pi-prefill" id="pi-prefill" hidden></div>
@@ -125,6 +137,6 @@
 </main>
 <footer><div class="container footer-wrap"><a class="brand footer-brand" href="index.html" aria-label="Wise Geospatial home"><strong>WISE</strong><small>GEOSPATIAL</small></a><div>© <span id="year"></span> Wise Geospatial • San Antonio, Texas</div><div><a href="property.html">Property Services</a> · <a href="privacy.html">Privacy</a></div><div class="footer-contact"><a href="mailto:kwise@wisegeospatial.com">kwise@wisegeospatial.com</a><a href="tel:+12109020888">(210) 902-0888</a></div></div></footer>
 <script src="script.js?v=engagement-20261218"></script>
-<script src="property-intelligence.js?v=20261218-v3"></script>
+<script src="property-intelligence.js?v=20261218-v4"></script>
 </body>
 </html>
