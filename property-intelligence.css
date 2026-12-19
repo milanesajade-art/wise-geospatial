@@ -1,9 +1,9 @@
 /* Public property intelligence experience */
 .pi-page{background:#edf3f5}
 .pi-page [hidden]{display:none!important}
-.pi-hero{background:radial-gradient(ellipse at 20% 0,rgba(37,182,207,.15),transparent 65%),linear-gradient(130deg,#07131c,#102a37);padding:58px 0 54px;border-bottom:1px solid #254450;color:#f0f8fb}
+.pi-hero{background:radial-gradient(ellipse at 20% 0,rgba(37,182,207,.15),transparent 65%),linear-gradient(130deg,#07131c,#102a37);padding:46px 0 45px;border-bottom:1px solid #254450;color:#f0f8fb}
 .pi-hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:clamp(26px,5vw,74px)}
-.pi-hero h1{font-size:clamp(43px,5.4vw,69px);line-height:1.04;letter-spacing:-.04em;margin:0 0 20px}
+.pi-hero h1{font-size:clamp(40px,4.35vw,58px);line-height:1.04;letter-spacing:-.04em;margin:0 0 20px}
 .pi-hero h1 span{color:#81d9e9}
 .pi-hero .eyebrow{color:#7ee8f9;line-height:1.4;margin-bottom:12px}
 .pi-lead{max-width:610px;color:#b9d1da;font-size:18px;line-height:1.62;margin:0}
@@ -120,3 +120,6 @@
  .home-property-band{padding:22px 0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.pi-results-panel:focus{outline:none}
+.pi-results-panel:focus-visible{outline:3px solid #39afbe;outline-offset:3px}

@@ -17,6 +17,9 @@
   });
   const lookupForm = $("piLookupForm");
   if (!lookupForm) return;
+  const dock=document.querySelector("[data-lead-dock]");
+  if(dock) dock.setAttribute("href","#property-request");
+  function revealResults(){const target=$("pi-results");target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});target.focus({preventScroll:true});}
 
   const API = "https://services.arcgis.com/g1fRTDLeMgspWrYp/ArcGIS/rest/services/BCAD_Parcels/FeatureServer/0/query";
   const FIELDS = "OBJECTID,PropID,Situs,legal_acre,LandSqft";
@@ -163,12 +166,12 @@
     inquiryAddress.value=requested;
     if (!requested) {
       state("invalid","Enter a property street address, or use the manual review form below.","Address needed");
-      $("pi-unmatched").hidden=false;return;
+      $("pi-unmatched").hidden=false;revealResults();return;
     }
     const terms=streetTerms(requested);
     if (!terms) {
       state("invalid","A street number and street name are needed for instant lookup. You can still submit the location for a manual review.","Manual review");
-      $("pi-unmatched").hidden=false;return;
+      $("pi-unmatched").hidden=false;revealResults();return;
     }
     state("searching","Searching the public Bexar parcel layer…","Searching");
     $("pi-search-button").disabled=true;$("pi-search-button").textContent="Searching…";
@@ -196,7 +199,7 @@
       state("unavailable","The public GIS service could not return results right now. You can still send a property inquiry for manual follow-up.","Manual review");
       $("pi-unmatched").hidden=false;emit("property_lookup_result",{lookup_result:"unavailable"});
     } finally {
-      if(run===sequence){$("pi-search-button").disabled=false;$("pi-search-button").textContent="Look Up Property";}
+      if(run===sequence){$("pi-search-button").disabled=false;$("pi-search-button").textContent="Look Up Property";revealResults();}
     }
   }
   function updateEmailFallback(){
@@ -214,7 +217,7 @@
   $("pi-match-select").addEventListener("change",e=>selectParcel(e.target.value===""?-1:Number(e.target.value)));
   $("pi-manual-link").addEventListener("click",()=>{
     const typed=lookupAddress.value.trim();
-    if (typed && !inquiryAddress.value) {inquiryAddress.value=typed;updateEmailFallback();}
+    if (typed && typed!==inquiryAddress.value.trim()) {if(activeLookup)activeLookup.abort();if(activeGeometry)activeGeometry.abort();++sequence;currentAddress=typed;clearResults();inquiryAddress.value=typed;$("pi-search-button").disabled=false;$("pi-search-button").textContent="Look Up Property";state("manual","A manual review can help identify the right parcel and available resources.","Manual review");$("pi-unmatched").hidden=false;}
     emit("property_manual_review_click");
   });
   inquiryAddress.addEventListener("input",()=>{
