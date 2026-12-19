@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=engagement-20261218">
-  <link rel="stylesheet" href="property-intelligence.css?v=20261218-v2">
+  <link rel="stylesheet" href="property-intelligence.css?v=20261218-v3">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-041DCY5B3D"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-041DCY5B3D');</script>
 </head>
@@ -45,6 +45,7 @@
           <label for="pi-address">Property address</label>
           <input id="pi-address" type="text" autocomplete="street-address" maxlength="180" required placeholder="e.g. 100 Military Plaza, San Antonio">
           <button id="pi-search-button" class="btn primary" type="submit">Look Up Property</button>
+          <button type="button" id="pi-example" class="pi-example">Try an example: San Antonio City Hall</button>
           <p class="pi-search-note" id="pi-search-note">Only the street search terms are sent to the public parcel GIS provider. No contact information is required to look up a parcel.</p>
         </form>
         <a href="#property-request" id="pi-manual-link" class="pi-manual-link">Outside Bexar County or no street address? Request a manual review.</a>
@@ -53,8 +54,7 @@
   </section>
   <section class="pi-workspace">
     <div class="container pi-grid">
-      <div class="pi-data-column">
-        <section class="pi-panel pi-results-panel" aria-labelledby="pi-result-heading" id="pi-results" tabindex="-1">
+      <section class="pi-panel pi-results-panel" aria-labelledby="pi-result-heading" id="pi-results" tabindex="-1">
           <div class="pi-panel-head">
             <div><h2 id="pi-result-heading">Property preview</h2><p>Public appraisal parcel data · preliminary only</p></div>
             <span class="pi-stat" id="pi-badge">Ready to search</span>
@@ -66,35 +66,24 @@
             <div><strong>From address to project scope</strong><span>Example geospatial visualization; not a result for your address.</span></div>
           </div>
           <div id="pi-result-data" hidden>
+            <p id="pi-demo-notice" class="pi-demo-notice" hidden>Example only: this is a public property. Search your own address to get a personalized preview.</p>
             <div class="pi-match-title"><h3 id="pi-matched-address"></h3><p>Confirm the matched address before requesting a review.</p></div>
             <dl class="pi-metrics"><div><dt>Appraisal property ID</dt><dd id="pi-parcel-id">—</dd></div><div><dt>Reported legal acreage</dt><dd id="pi-acres">—</dd></div><div><dt>Reported land area</dt><dd id="pi-sqft">—</dd></div></dl>
+            <div class="pi-map-loading" id="pi-map-loading" role="status" hidden><span aria-hidden="true"></span> Loading public parcel outline…</div>
             <figure class="pi-map" id="pi-map" hidden>
               <canvas id="pi-canvas" width="760" height="370" role="img" aria-label="North-up diagram of the public appraisal GIS parcel outline. Not a survey."></canvas>
               <figcaption><span class="pi-legend"><i aria-hidden="true"></i> Appraisal GIS parcel outline</span><span>North up · schematic, not survey scale</span></figcaption>
             </figure>
             <p class="pi-map-unavailable" id="pi-map-unavailable" hidden>Parcel record located; a usable public polygon was not returned.</p>
             <div class="pi-source"><strong>Source:</strong> <a href="https://services.arcgis.com/g1fRTDLeMgspWrYp/ArcGIS/rest/services/BCAD_Parcels/FeatureServer/0" target="_blank" rel="noopener noreferrer">Public BCAD parcel layer</a> · <span id="pi-source-date"></span>. Area is the reported appraisal attribute, not a surveyed measurement.</div>
-            <a class="btn pi-result-cta" href="#property-request" id="pi-use-match">Request a Review of This Property</a>
+            <div class="pi-next-step"><h3>What would you like to know about this property?</h3><p>Choose a goal and we’ll carry the parcel information into your inquiry.</p><div class="pi-goal-options"><button type="button" data-purpose="Property research / due diligence">Find records &amp; property details</button><button type="button" data-purpose="Terrain / LiDAR / elevation data">Explore terrain &amp; elevation</button><button type="button" data-purpose="Site development / planning">Plan a site or project</button><button type="button" data-purpose="Aerial mapping / property documentation">Get aerial imagery or mapping</button></div><a class="btn pi-result-cta" href="#property-request" id="pi-use-match">Ask Kyle About This Property</a><a class="pi-result-call" href="tel:+12109020888">Prefer to talk? Call (210) 902-0888</a></div>
           </div>
-          <div id="pi-unmatched" class="pi-unmatched" hidden><strong>You can still get help.</strong><p>Send the property location to Wise Geospatial for a manual check of relevant datasets and project needs.</p><a class="btn pi-result-cta" href="#property-request">Request a Manual Review</a></div>
+          <div id="pi-unmatched" class="pi-unmatched" hidden><strong>Let’s look into it together.</strong><p>Send your location to Kyle for a manual review. No instant match is needed.</p><a class="btn pi-result-cta" id="pi-unmatched-cta" href="#property-request">Get Help With This Property</a><a class="pi-result-call" href="tel:+12109020888">Or call (210) 902-0888</a><button type="button" class="pi-retry" id="pi-retry" hidden>Retry public parcel lookup</button></div>
           <div class="pi-disclaimer">Appraisal GIS boundaries are approximate. This tool does not establish ownership, legal boundaries, easements, setbacks, flood risk, elevation accuracy, or development suitability. A licensed professional and authoritative records may be required.</div>
         </section>
-        <section class="pi-panel pi-opportunities" aria-labelledby="pi-review-heading">
-          <h2 id="pi-review-heading">What could a deeper review cover?</h2>
-          <p>Choose what you're trying to do, and we'll help identify the next useful deliverable.</p>
-          <div class="pi-services">
-            <button type="button" data-purpose="Property research / due diligence"><strong>Property research</strong><span>Available parcel, plat and public record resources</span></button>
-            <button type="button" data-purpose="Site development / planning"><strong>Site development</strong><span>Existing conditions, elevation data and site context</span></button>
-            <button type="button" data-purpose="Aerial mapping / property documentation"><strong>Aerial mapping</strong><span>Drone imagery, roof or acreage documentation</span></button>
-            <button type="button" data-purpose="Terrain / LiDAR / elevation data"><strong>Terrain &amp; LiDAR</strong><span>Terrain datasets, imagery and processing options</span></button>
-          </div>
-          <div class="pi-resource-links"><a href="https://www.bcad.org/" target="_blank" rel="noopener noreferrer">Bexar appraisal district</a><a href="https://gis.sanantonio.gov/DSD/onestop/index.html" target="_blank" rel="noopener noreferrer">San Antonio One Stop map</a></div>
-        </section>
-      </div>
       <section class="pi-panel pi-inquiry" id="property-request" aria-labelledby="pi-inquiry-heading">
-        <p class="pi-overline">PERSONAL FOLLOW-UP</p>
-        <h2 id="pi-inquiry-heading">Let's talk about your property.</h2>
-        <p class="pi-inquiry-intro">Send Kyle your address and what you're planning. We'll discuss relevant data, project options and whether a more detailed scope makes sense. No obligation.</p>
+        <h2 id="pi-inquiry-heading" tabindex="-1">Talk to Kyle about your property.</h2>
+        <p class="pi-inquiry-intro">Tell us where it is and how to reach you. Kyle can follow up about available data, mapping options or a project quote. No obligation.</p>
         <form id="piInquiryForm" method="POST" action="https://formsubmit.co/kwise@wisegeospatial.com" aria-describedby="pi-consent">
           <input type="hidden" name="_subject" value="Wise Geospatial — Property Intelligence Inquiry">
           <input type="hidden" name="_next" value="https://wise-geospatial.com/thanks.html">
@@ -107,22 +96,35 @@
           <label class="form-honeypot" aria-hidden="true">Leave this empty<input name="_honey" tabindex="-1" autocomplete="off"></label>
           <div class="pi-prefill" id="pi-prefill" hidden></div>
           <label class="full">Property address or location<input id="pi-inquiry-address" name="property_address" required autocomplete="street-address" maxlength="180" placeholder="Street, city, county or parcel location"></label>
-          <label class="full">What are you planning?<select id="pi-purpose" name="project_purpose" required><option value="">Select a project goal</option><option>Property research / due diligence</option><option>Site development / planning</option><option>Aerial mapping / property documentation</option><option>Terrain / LiDAR / elevation data</option><option>Construction / quantity documentation</option><option>CAD / GIS production support</option><option>Not sure yet / other</option></select></label>
-          <label class="full">Anything else? <span>(optional)</span><textarea name="details" id="pi-details" rows="3" maxlength="2000" placeholder="Ask a question, share a timeline or tell us what you need to know."></textarea></label>
-          <label class="full">Your name<input name="name" autocomplete="name" maxlength="120" required placeholder="Your name"></label>
+          <label class="full">What are you planning?<select id="pi-purpose" name="project_purpose" required><option value="Not sure yet / other">Help me figure out what I need</option><option>Property research / due diligence</option><option>Site development / planning</option><option>Aerial mapping / property documentation</option><option>Terrain / LiDAR / elevation data</option><option>Construction / quantity documentation</option><option>CAD / GIS production support</option></select></label>
+          
+          <label class="full">Your name<input id="pi-name" name="name" autocomplete="name" maxlength="120" required placeholder="Your name"></label>
           <label class="full">Preferred follow-up<select id="pi-contact" name="preferred_contact" required><option value="Email">Email me</option><option value="Phone">Call me</option></select></label>
-          <label class="full">Email <span id="pi-email-note">(required)</span><input name="email" id="pi-email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"></label>
-          <label class="full">Phone <span id="pi-phone-note">(optional)</span><input name="phone" id="pi-phone" type="tel" autocomplete="tel" maxlength="40" placeholder="Your phone number"></label>
-          <button type="submit" class="btn primary full pi-submit">Send My Property Inquiry</button>
+          <label class="full" id="pi-email-field">Email <span id="pi-email-note">(required)</span><input name="email" id="pi-email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"></label>
+          <label class="full" id="pi-phone-field">Phone <span id="pi-phone-note">(optional)</span><input name="phone" id="pi-phone" type="tel" autocomplete="tel" maxlength="40" placeholder="Your phone number"></label>
+          <details class="pi-extra full"><summary>Add a question or project details (optional)</summary><label for="pi-details">What else should Kyle know?</label><textarea name="details" id="pi-details" rows="3" maxlength="2000" placeholder="Ask a question or share a timeline."></textarea></details>
+          <button type="submit" class="btn primary full pi-submit" id="pi-submit">Request My Property Follow-Up</button>
+          <p class="pi-submit-status full" id="pi-submit-status" role="status" hidden>Opening the form service…</p>
           <p class="full pi-consent" id="pi-consent">By sending this form, you are asking Wise Geospatial to follow up about this property. Information is forwarded through FormSubmit. Please do not include confidential documents. <a href="privacy.html">Privacy notice</a>.</p>
         </form>
-        <div class="pi-direct"><a href="mailto:kwise@wisegeospatial.com?subject=Wise%20Geospatial%20Property%20Inquiry" id="pi-email-fallback">Email your property inquiry instead</a><a href="tel:+12109020888">Call (210) 902-0888</a><a class="booking-link" href="https://calendar.app.google/kaoqQgkgv8akGxPDA" target="_blank" rel="noopener noreferrer">Book a 15-minute intro call</a></div>
+        <div class="pi-direct"><strong>Prefer a direct conversation?</strong><a href="mailto:kwise@wisegeospatial.com?subject=Wise%20Geospatial%20Property%20Inquiry" id="pi-email-fallback">Email your property inquiry instead</a><a href="tel:+12109020888">Call (210) 902-0888</a><a class="booking-link" href="https://calendar.app.google/kaoqQgkgv8akGxPDA" target="_blank" rel="noopener noreferrer">Book a 15-minute intro call</a></div>
       </section>
+        <section class="pi-panel pi-opportunities" aria-labelledby="pi-review-heading">
+          <h2 id="pi-review-heading">What could a deeper review cover?</h2>
+          <p>Choose what you're trying to do, and we'll help identify the next useful deliverable.</p>
+          <div class="pi-services">
+            <button type="button" data-purpose="Property research / due diligence"><strong>Property research</strong><span>Available parcel, plat and public record resources</span></button>
+            <button type="button" data-purpose="Site development / planning"><strong>Site development</strong><span>Existing conditions, elevation data and site context</span></button>
+            <button type="button" data-purpose="Aerial mapping / property documentation"><strong>Aerial mapping</strong><span>Drone imagery, roof or acreage documentation</span></button>
+            <button type="button" data-purpose="Terrain / LiDAR / elevation data"><strong>Terrain &amp; LiDAR</strong><span>Terrain datasets, imagery and processing options</span></button>
+          </div>
+          <details class="pi-faq"><summary>What happens after I contact you?</summary><p>Kyle can discuss your property, what data or documentation may be available, and the next step for your project. Any paid scope or deliverable is agreed separately.</p></details><details class="pi-faq"><summary>Is this an official survey or title report?</summary><p>No. The parcel preview uses appraisal GIS. Legal boundaries and recorded interests must be verified using authoritative records and, where required, licensed professionals.</p></details><div class="pi-resource-links"><a href="https://www.bcad.org/" target="_blank" rel="noopener noreferrer">Bexar appraisal district</a><a href="https://gis.sanantonio.gov/DSD/onestop/index.html" target="_blank" rel="noopener noreferrer">San Antonio One Stop map</a></div>
+        </section>
     </div>
   </section>
 </main>
 <footer><div class="container footer-wrap"><a class="brand footer-brand" href="index.html" aria-label="Wise Geospatial home"><strong>WISE</strong><small>GEOSPATIAL</small></a><div>© <span id="year"></span> Wise Geospatial • San Antonio, Texas</div><div><a href="property.html">Property Services</a> · <a href="privacy.html">Privacy</a></div><div class="footer-contact"><a href="mailto:kwise@wisegeospatial.com">kwise@wisegeospatial.com</a><a href="tel:+12109020888">(210) 902-0888</a></div></div></footer>
 <script src="script.js?v=engagement-20261218"></script>
-<script src="property-intelligence.js?v=20261218-v2"></script>
+<script src="property-intelligence.js?v=20261218-v3"></script>
 </body>
 </html>

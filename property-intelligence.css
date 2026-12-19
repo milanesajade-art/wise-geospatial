@@ -123,3 +123,49 @@
 
 .pi-results-panel:focus{outline:none}
 .pi-results-panel:focus-visible{outline:3px solid #39afbe;outline-offset:3px}
+
+/* Shorter result-to-inquiry path and progress feedback */
+.pi-example,.pi-retry{border:0;background:transparent;color:#116778;font:inherit;font-size:13px;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left;align-self:flex-start;padding:4px 0}
+.pi-example:disabled{opacity:.55;cursor:wait}
+.pi-map-loading{display:flex;align-items:center;gap:10px;min-height:58px;border:1px solid #d2e3e8;border-radius:7px;padding:12px;color:#496b78;font-size:13px;background:#f3f8fa}
+.pi-map-loading span{width:17px;height:17px;flex:none;border:2px solid #a8cbd1;border-top-color:#116778;border-radius:50%;animation:pi-spin .8s linear infinite}
+@keyframes pi-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.pi-map-loading span{animation:none}}
+.pi-next-step{margin-top:18px;padding:16px;background:#f0f7f8;border:1px solid #bdd9df;border-radius:8px}
+.pi-next-step h3{color:#194554;font-size:18px;line-height:1.25;margin:0 0 5px}
+.pi-next-step p{color:#526f79;font-size:13px;margin:0 0 11px}
+.pi-goal-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+.pi-goal-options button{min-height:46px;border:1px solid #97bdc7;border-radius:6px;background:white;color:#174755;padding:9px 10px;font:inherit;font-size:13px;font-weight:750;cursor:pointer;text-align:left;line-height:1.4}
+.pi-goal-options button:hover,.pi-goal-options button[aria-pressed="true"],.pi-services button[aria-pressed="true"]{border-color:#0b7181;background:#dff2f4;color:#124751}
+.pi-result-call{display:block;text-align:center;margin:10px 0 0;font-size:13px;color:#116a7b;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.pi-retry{display:block;margin:10px auto 0;text-align:center}
+.pi-faq,.pi-extra{border-top:1px solid #cfdee3;margin-top:12px;padding-top:12px;font-size:14px;color:#375967}
+.pi-faq summary,.pi-extra summary{padding:4px 0;cursor:pointer;color:#185968;font-weight:750}
+.pi-faq p{font-size:13.5px;line-height:1.55;margin:8px 0 0}
+.pi-extra{margin:0;padding-top:5px;border:0}
+.pi-extra label{display:block;margin:8px 0 4px}
+.pi-extra textarea{width:100%}
+.pi-submit-status{font-size:13px;color:#315f6a;margin:0}
+.pi-submit:disabled{opacity:.68;cursor:wait}
+#pi-inquiry-heading:focus{outline:none}
+#pi-inquiry-heading:focus-visible{outline:3px solid #39afbe;outline-offset:4px}
+.pi-direct strong{color:#244653}
+@media(max-width:900px){
+ .pi-data-column{display:contents}
+ .pi-results-panel{grid-row:1}
+ .pi-inquiry{grid-row:2}
+ .pi-opportunities{grid-row:3}
+ .pi-page .pi-inquiry{border-top:4px solid #0d5364}
+}
+@media(max-width:560px){
+ .pi-next-step{padding:12px}
+ .pi-goal-options{grid-template-columns:1fr}
+ .pi-goal-options button{min-height:44px}
+}
+
+.pi-grid{grid-template-areas:"results inquiry" "opportunities inquiry";grid-template-rows:auto auto}
+.pi-results-panel{grid-area:results}
+.pi-inquiry{grid-area:inquiry}
+.pi-opportunities{grid-area:opportunities}
+.pi-demo-notice{font-size:13px;padding:10px 12px;background:#fff1dc;color:#74511c;border:1px solid #e7cfa7;border-radius:6px;margin:0 0 14px;line-height:1.45}
+@media(max-width:900px){.pi-grid{grid-template-areas:"results" "inquiry" "opportunities";grid-template-rows:auto auto auto}}
