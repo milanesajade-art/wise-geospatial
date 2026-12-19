@@ -23,6 +23,7 @@
 
   const API = "https://services.arcgis.com/g1fRTDLeMgspWrYp/ArcGIS/rest/services/BCAD_Parcels/FeatureServer/0/query";
   const FIELDS = "OBJECTID,PropID,Situs,legal_acre,LandSqft";
+  const BASE_IMAGERY = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer";
   const IMAGERY = "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage";
   const ELEVATION = "https://epqs.nationalmap.gov/v1/json";
   const directionWords = new Set(["N","S","E","W","NE","NW","SE","SW","NORTH","SOUTH","EAST","WEST","NORTHEAST","NORTHWEST","SOUTHEAST","SOUTHWEST"]);
@@ -111,7 +112,7 @@
   function syncContextFields() {
     const c=mapContext;
     const correct=!!c&&!demoMode&&lookupState==="match"&&inquiryAddress.value.trim()===currentAddress;
-    $("pi-inquiry-imagery").value=correct&&c.imagerySeen?"USGS/USDA NAIP imagery preview available":"";
+    $("pi-inquiry-imagery").value=correct&&c.imagerySeen?"USGS/USDA public imagery preview available":"";
     $("pi-inquiry-elevation").value=correct&&Number.isFinite(c.elevation)?"Approx. "+Math.round(c.elevation)+" ft at one public GIS parcel sample point (USGS 3DEP; not surveyed)":"";
     updateEmailFallback();
   }
@@ -167,36 +168,84 @@
     ctx.fillStyle="rgba(4,18,26,.86)";ctx.fillRect(w-63,10,52,60);ctx.fillRect(6,h-32,aerial?280:202,25);
     ctx.fillStyle="#edf8fb";ctx.textAlign="center";ctx.font="700 17px Manrope, sans-serif";ctx.fillText("N",w-37,29);
     ctx.beginPath();ctx.moveTo(w-37,37);ctx.lineTo(w-27,59);ctx.lineTo(w-37,54);ctx.lineTo(w-47,59);ctx.closePath();ctx.fill();
-    ctx.textAlign="left";ctx.font="600 12px Manrope, sans-serif";ctx.fillStyle="#e5f4f8";ctx.fillText(aerial?"USGS / USDA NAIP • APPRAISAL GIS":"APPRAISAL GIS • PRELIMINARY",14,h-15);
+    ctx.textAlign="left";ctx.font="600 12px Manrope, sans-serif";ctx.fillStyle="#e5f4f8";ctx.fillText(aerial?"USGS / USDA • APPRAISAL GIS":"APPRAISAL GIS • PRELIMINARY",14,h-15);
     canvas.setAttribute("aria-label",(aerial?"Public aerial imagery with":"North-up diagram showing")+" the approximate appraisal parcel outline"+(Number.isFinite(c.elevation)?" and a representative estimated ground elevation point.":".")+" Not a survey.");
   }
-  function requestAerial(c) {
+  function loadMapImage(url,timeout=7000) {
+    return new Promise((resolve,reject)=>{
+      const img=new Image();img.alt="";img.referrerPolicy="no-referrer";
+      let finished=false;
+      function finish(success) {
+        if(finished)return;finished=true;clearTimeout(timer);img.onload=null;img.onerror=null;
+        if(success&&img.naturalWidth>0&&img.naturalHeight>0)resolve(img);else reject(Error("Image unavailable"));
+      }
+      const timer=setTimeout(()=>finish(false),timeout);
+      img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=url;
+    });
+  }
+  // USGS publishes its cached imagery in the standard 256px Web Mercator tile grid.
+  // Cap requests at its documented visible scale and align the tiles to the same
+  // extent used for the appraisal outline. Tile coordinates disclose no contact data.
+  async function loadCachedImagery(extent,canvas) {
+    const origin=20037508.342787, base=156543.033928, resolution=(extent[2]-extent[0])/canvas.width;
+    const level=Math.max(0,Math.min(16,Math.floor(Math.log2(base/resolution))));
+    const tileSpan=base/Math.pow(2,level)*256, width=extent[2]-extent[0],height=extent[3]-extent[1];
+    const minCol=Math.floor((extent[0]+origin)/tileSpan),maxCol=Math.ceil((extent[2]+origin)/tileSpan)-1;
+    const minRow=Math.floor((origin-extent[3])/tileSpan),maxRow=Math.ceil((origin-extent[1])/tileSpan)-1;
+    if((maxRow-minRow+1)*(maxCol-minCol+1)>16)throw Error("Tile limit");
+    const jobs=[];
+    for(let row=minRow;row<=maxRow;row++)for(let col=minCol;col<=maxCol;col++){
+      jobs.push(loadMapImage(BASE_IMAGERY+"/tile/"+level+"/"+row+"/"+col).then(img=>{
+        if(img.naturalWidth!==256||img.naturalHeight!==256)throw Error("Unexpected tile size");
+        img.className="pi-aerial-tile";
+        img.style.left=((-origin+col*tileSpan-extent[0])/width*100)+"%";
+        img.style.top=((extent[3]-(origin-row*tileSpan))/height*100)+"%";
+        img.style.width=(tileSpan/width*100)+"%";
+        img.style.height=(tileSpan/height*100)+"%";
+        return img;
+      }));
+    }
+    const tiles=await Promise.all(jobs);
+    if(!tiles.length)throw Error("No imagery tiles");
+    return tiles;
+  }
+  async function requestAerial(c) {
     if(!c||mapContext!==c)return;
     const load=++c.loadId;c.image=null;c.loading=true;
     $("pi-aerial-layer").replaceChildren();
     $("pi-imagery-status").textContent="Loading public aerial imagery…";
     paintMap(c);
-    const extent=viewExtent(c), canvas=$("pi-canvas"), url=new URL(IMAGERY);
-    for(const [k,v] of Object.entries({bbox:extent.map(n=>n.toFixed(3)).join(","),bboxSR:3857,imageSR:3857,size:canvas.width+","+canvas.height,format:"jpg",f:"image"}))url.searchParams.set(k,v);
-    const img=new Image();img.alt="";img.referrerPolicy="no-referrer";
-    let completed=false;
-    const finish=success=>{
-      if(completed)return;completed=true;clearTimeout(timer);img.onload=null;img.onerror=null;
-      if(mapContext!==c||c.loadId!==load)return;
-      c.loading=false;
-      if(success&&img.naturalWidth>0&&Math.abs(img.naturalWidth/img.naturalHeight-canvas.width/canvas.height)<.03){
-        c.image=img;c.imagerySeen=true;$("pi-aerial-layer").replaceChildren(img);
-        $("pi-imagery-status").textContent=c.mode==="aerial"?"Public aerial imagery displayed.":"Aerial imagery is available; outline view selected.";
-        emit("property_imagery_result",{imagery_status:"available",lookup_mode:demoMode?"example":"visitor"});
-      }else{
-        c.image=null;
-        $("pi-imagery-status").textContent="Aerial imagery is unavailable right now. The public parcel outline is still displayed. Select Aerial to retry.";
-        emit("property_imagery_result",{imagery_status:"unavailable",lookup_mode:demoMode?"example":"visitor"});
-      }
-      paintMap(c);syncContextFields();
-    };
-    const timer=setTimeout(()=>finish(false),12000);
-    img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=url.href;
+    const extent=viewExtent(c),canvas=$("pi-canvas");
+    let images,source="cached";
+    const current=()=>mapContext===c&&c.loadId===load;
+    try {
+      images=await loadCachedImagery(extent,canvas);
+    } catch (_) {
+      if(!current())return;
+      $("pi-imagery-status").textContent="Trying the alternate public imagery source…";
+      source="naip";
+      try{
+        const url=new URL(IMAGERY);
+        for(const [k,v] of Object.entries({bbox:extent.map(n=>n.toFixed(3)).join(","),bboxSR:3857,imageSR:3857,size:canvas.width+","+canvas.height,format:"jpg",f:"image"}))url.searchParams.set(k,v);
+        const img=await loadMapImage(url.href,8000);
+        if(Math.abs(img.naturalWidth/img.naturalHeight-canvas.width/canvas.height)>=.03)throw Error("Image dimensions mismatch");
+        images=[img];
+      }catch(_){images=null;}
+    }
+    if(!current())return;
+    c.loading=false;
+    if(images?.length){
+      c.image=true;c.imagerySeen=true;$("pi-aerial-layer").replaceChildren(...images);
+      $("pi-imagery-source").href=source==="cached"?BASE_IMAGERY:IMAGERY.replace("/exportImage","");
+      $("pi-imagery-source").textContent=source==="cached"?"USGS The National Map / USDA":"USGS / USDA NAIP";
+      $("pi-imagery-status").textContent=c.mode==="aerial"?"Public aerial imagery displayed.":"Aerial imagery is available; outline view selected.";
+      emit("property_imagery_result",{imagery_status:"available",imagery_source:source,lookup_mode:demoMode?"example":"visitor"});
+    } else {
+      c.image=null;
+      $("pi-imagery-status").textContent="Aerial imagery is unavailable right now. The public parcel outline is still displayed. Select Aerial to retry.";
+      emit("property_imagery_result",{imagery_status:"unavailable",lookup_mode:demoMode?"example":"visitor"});
+    }
+    paintMap(c);syncContextFields();
   }
   async function requestElevation(c) {
     if(!c.sample){
