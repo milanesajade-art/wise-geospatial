@@ -1,0 +1,46 @@
+/* Approved Geodetic Atlas identity and genuine, clearly labeled visual content. */
+.brand.brand-logo{display:flex;align-items:center;justify-content:center;padding:6px 11px;width:216px;min-width:0;height:68px;background:#fff;border:1px solid #d5e3e6;border-radius:9px;line-height:1;box-shadow:0 3px 17px rgba(0,0,0,.12)}
+.brand.brand-logo img{display:block;width:100%;height:100%;object-fit:contain;filter:none;max-width:none}
+.footer-brand.brand-logo{width:192px;height:61px;flex-shrink:0}
+@media(min-width:901px){.site-header .nav-wrap{gap:16px}.site-header .nav{gap:clamp(10px,1.4vw,22px);font-size:clamp(12px,1.15vw,15px)}.site-header .nav a{font-size:inherit}.site-header .nav-cta{padding:10px 12px}}
+@media(max-width:900px){.brand.brand-logo{width:194px;height:63px}}
+@media(max-width:480px){.brand.brand-logo{width:174px;height:57px;padding:5px 8px}.footer-brand.brand-logo{width:174px;height:57px}}
+/* Schematic panels: intentionally not simulated photographs or survey results. */
+.wg-demo-panel{width:100%;height:100%;min-height:190px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background-color:#102733;background-image:linear-gradient(rgba(129,195,201,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(129,195,201,.07) 1px,transparent 1px);background-size:22px 22px;color:#e6f6f7;padding:clamp(14px,3vw,38px);box-sizing:border-box;font-family:"Manrope",system-ui,sans-serif;text-align:left}
+.wg-demo-inner{width:100%;max-width:520px;display:grid;gap:12px;position:relative;z-index:1}
+.wg-demo-caption,.wg-demo-note{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#97bfc4;font-weight:700;line-height:1.35}
+.wg-demo-title{font-family:"Space Grotesk",system-ui,sans-serif;color:#fff;font-size:clamp(20px,2.3vw,32px);font-weight:700;line-height:1.12}
+.wg-demo-graphic{height:clamp(38px,7vw,84px);position:relative;display:flex;align-items:center;justify-content:space-around;border:1px solid #42707c;border-radius:5px;background:#10212b;overflow:hidden}
+.wg-demo-graphic i{display:block;width:18%;height:50%;border:1px solid #92dfda;background:rgba(54,177,173,.13);transform:skewY(-12deg);position:relative}
+.wg-demo-surface .wg-demo-graphic i{height:3px;transform:skewY(-15deg);box-shadow:0 9px #498a91,0 -9px #498a91}
+.wg-demo-cloud .wg-demo-graphic{background-image:radial-gradient(circle,#75d0d2 1px,transparent 1.5px);background-size:11px 9px}
+.wg-demo-cloud .wg-demo-graphic i{height:45%;border:1px dashed #b7ede6;background:#102733}
+.wg-demo-corridor .wg-demo-graphic i{height:4px;transform:rotate(-12deg);background:#76c2b8;box-shadow:0 10px #396a75,0 -10px #396a75}
+.wg-demo-grid .wg-demo-graphic i{width:10%;height:28px;transform:none;border-radius:50%}
+.wg-demo-plan .wg-demo-graphic i{width:13%;height:60%;transform:none;border-style:dashed}
+.wg-demo-plan .wg-demo-graphic i:nth-child(3){width:30%;height:75%;border:2px solid #92dfda;background:rgba(54,177,173,.24)}
+.wg-demo-interior .wg-demo-graphic i{height:65%;transform:none;border-left:0}
+.wg-demo-angle .wg-demo-graphic i{height:45%;transform:skewY(24deg)}
+.wg-demo-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.wg-demo-steps>div{border-top:2px solid #65cbbd;padding:7px 1px 0;font-size:clamp(10px,1vw,13px);line-height:1.35;color:#d2e9e7;font-weight:600;overflow-wrap:anywhere}
+.property-hero-visual>.wg-demo-panel,.energy-hero-image>.wg-demo-panel,.market-example-media>.wg-demo-panel,.project-image>.wg-demo-panel{position:absolute;inset:0}
+:has(>.wg-demo-panel).property-hero-visual .property-hero-scrim,:has(>.wg-demo-panel).property-hero-visual .property-hero-kicker,:has(>.wg-demo-panel).energy-hero-image .energy-image-label,:has(>.wg-demo-panel).market-example-media .media-corner-label,:has(>.wg-demo-panel).market-example-media .tour-status{display:none}
+.project-image:has(>.wg-demo-panel):after,.energy-hero-image:has(>.wg-demo-panel):after,.market-example-media:has(>.wg-demo-panel):after,.feature-media:has(>.wg-demo-panel):after{display:none}
+.feature-media>.wg-demo-panel{min-height:100%;padding:16px}.feature-media .wg-demo-inner{gap:7px}.feature-media .wg-demo-title{font-size:19px}.feature-media .wg-demo-graphic{height:45px}.feature-media .wg-demo-note{font-size:9px}
+.sub-hero-image>.wg-demo-panel{min-height:330px;height:auto}.sample-work>.wg-demo-panel{min-height:330px}
+.gallery-panel figure>.wg-demo-panel{min-height:155px;height:auto;aspect-ratio:1.42;padding:12px;align-items:center}.gallery-panel .wg-demo-inner{gap:7px}.gallery-panel .wg-demo-title{font-size:17px}.gallery-panel .wg-demo-caption,.gallery-panel .wg-demo-note{font-size:8px}.gallery-panel .wg-demo-graphic{height:28px}.gallery-panel .wg-demo-steps{display:none}
+.pi-empty>.wg-demo-panel{height:230px;min-height:0}.pi-empty>.wg-demo-panel .wg-demo-inner{padding:0;text-align:left}
+@media(max-width:760px){#services .feature-grid .feature>.feature-media:has(>.wg-demo-panel){height:80px;width:70px}.feature-media .wg-demo-panel{min-height:0;padding:7px}.feature-media .wg-demo-inner{gap:3px}.feature-media .wg-demo-title{font-size:10px;line-height:1.1}.feature-media .wg-demo-graphic{height:26px}.feature-media .wg-demo-steps,.feature-media .wg-demo-caption,.feature-media .wg-demo-note{display:none}.sample-work>.wg-demo-panel,.sub-hero-image>.wg-demo-panel{min-height:210px}.wg-demo-title{font-size:21px}.wg-demo-caption,.wg-demo-note{font-size:9px}.wg-demo-graphic{height:42px}}
+/* Brief builder never sends data; the existing detailed request form handles submission. */
+.wg-brief{scroll-margin-top:100px;padding:52px 0;background:#10232d;border-block:1px solid #284953}
+.wg-brief-layout{display:grid;grid-template-columns:minmax(0,0.85fr) minmax(0,1.15fr);gap:clamp(25px,6vw,72px);align-items:center}
+.wg-brief-copy h2{font:700 clamp(26px,3.4vw,42px)/1.15 "Space Grotesk",system-ui,sans-serif;margin:10px 0 16px;color:#fff}
+.wg-brief-copy p:not(.eyebrow){color:#bbd0d4;line-height:1.65;margin-bottom:20px}
+.wg-brief-form{background:#142f3a;padding:25px;border:1px solid #3c6873;border-radius:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;box-shadow:0 12px 28px #06151c44}
+.wg-brief-form label{min-width:0;display:grid;gap:7px;font-weight:600;color:#d9e8eb;font-size:14px}
+.wg-brief-form select,.wg-brief-form input{width:100%;min-width:0;padding:12px 11px;background:#0d2029;color:#f1fbfc;border:1px solid #476873;border-radius:6px;box-sizing:border-box;font:inherit}
+.wg-brief-form :is(input,select):focus{outline:2px solid #78d7d2;outline-offset:2px}
+.wg-brief-form button,.wg-brief-note{grid-column:1/-1}.wg-brief-note{font-size:12px;line-height:1.5;color:#b5c9ce;margin:0}
+@media(max-width:760px){.wg-brief{padding:32px 0}.wg-brief-layout{grid-template-columns:1fr;gap:22px}.wg-brief-form{padding:17px}}@media(max-width:480px){.wg-brief-form{grid-template-columns:1fr}}
+
+@media(max-width:1050px){.site-header .nav{display:none;position:absolute;top:100%;left:0;right:0;margin:0;padding:20px 24px;flex-direction:column;align-items:stretch;gap:4px;background:#0b1922;max-height:calc(100dvh - 85px);overflow:auto;border-bottom:1px solid #203945;box-shadow:0 24px 50px rgba(0,0,0,.35)}.site-header .nav.open{display:flex}.site-header .nav a{width:100%;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:1rem;white-space:normal}.site-header .nav-cta{text-align:center}.site-header .menu-btn{display:block}}
